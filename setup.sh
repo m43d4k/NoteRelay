@@ -24,20 +24,9 @@ else
     fi
 
     echo "Using $PYTHON and pip3"
+    rm -rf .venv
     "$PYTHON" -m venv .venv
-    .venv/bin/python -c '
-import pathlib
-import subprocess
-import tomllib
-
-with pathlib.Path("pyproject.toml").open("rb") as file:
-    dependencies = tomllib.load(file)["project"]["dependencies"]
-
-subprocess.run(
-    [str(pathlib.Path(".venv/bin/pip3")), "install", *dependencies],
-    check=True,
-)
-'
+    .venv/bin/python -m pip install --require-hashes -r requirements.lock
 fi
 
 echo "OK setup completed"
