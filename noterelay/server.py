@@ -5,6 +5,7 @@ import os
 import socket
 import stat
 import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -102,9 +103,13 @@ class RelayServer:
         self._cleanup()
 
     def _receive_request(self, connection: socket.socket) -> str:
-        connection.settimeout(1)
+        deadline = time.monotonic() + 1.0
         data = bytearray()
         while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise socket.timeout("request deadline exceeded")
+            connection.settimeout(remaining)
             chunk = connection.recv(MAX_REQUEST_BYTES + 1 - len(data))
             if not chunk:
                 break

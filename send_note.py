@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import socket
 import sys
+import time
 import unicodedata
 from pathlib import Path
 
@@ -28,20 +29,31 @@ def fail(code: str) -> int:
     return 1
 
 
+def remaining_time(deadline: float) -> float:
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise socket.timeout("communication deadline exceeded")
+    return remaining
+
+
 def main(argv: list[str] | None = None) -> int:
     arguments = sys.argv[1:] if argv is None else argv
     if len(arguments) != 1:
         return fail("invalid_arguments")
 
     note = normalize_note(arguments[0])
+    deadline = time.monotonic() + TIMEOUT_SECONDS
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-            client.settimeout(TIMEOUT_SECONDS)
+            client.settimeout(remaining_time(deadline))
             client.connect(str(SOCKET_PATH))
+            client.settimeout(remaining_time(deadline))
             client.sendall(f"{note}\n".encode("utf-8", "strict"))
+            client.settimeout(remaining_time(deadline))
             client.shutdown(socket.SHUT_WR)
             response = bytearray()
             while b"\n" not in response:
+                client.settimeout(remaining_time(deadline))
                 chunk = client.recv(65 - len(response))
                 if not chunk:
                     return fail("invalid_response")

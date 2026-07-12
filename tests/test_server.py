@@ -1,6 +1,7 @@
 import logging
 import socket
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -111,6 +112,18 @@ def test_server_rejects_extra_data_arriving_after_newline(running_server) -> Non
 
 def test_server_rejects_request_larger_than_64_bytes(running_server) -> None:
     assert request(running_server[-1], b"C" * 64 + b"\n") == b"ERR invalid_request\n"
+
+
+def test_server_receive_deadline_is_not_extended_by_partial_data(running_server) -> None:
+    path = running_server[-1]
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+        client.settimeout(2)
+        client.connect(str(path))
+        client.sendall(b"C")
+        time.sleep(0.6)
+        client.sendall(b"3")
+        time.sleep(0.5)
+        assert client.recv(128) == b"ERR invalid_request\n"
 
 
 def test_server_removes_socket_on_stop(running_server) -> None:
