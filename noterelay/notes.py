@@ -8,7 +8,7 @@ _NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 
 class InvalidNoteError(ValueError):
-    """Raised when a note is not valid in Ableton Live notation."""
+    """Raised when a MIDI note name is invalid."""
 
 
 def normalize_note(value: str) -> str:
@@ -38,4 +38,3 @@ def note_to_number(note: str) -> int:
     if not 0 <= number <= 127:
         raise InvalidNoteError(f"note out of range: {note!r}")
     return number
-

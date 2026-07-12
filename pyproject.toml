@@ -1,7 +1,7 @@
 [project]
 name = "noterelay"
 version = "0.1.0"
-description = "A lightweight macOS MIDI trigger relay for Ableton Live"
+description = "A lightweight macOS MIDI note relay"
 requires-python = ">=3.12"
 dependencies = [
     "python-rtmidi>=1.5.8,<2",
