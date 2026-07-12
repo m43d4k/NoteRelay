@@ -1,0 +1,2 @@
+"""NoteRelay tests."""
+

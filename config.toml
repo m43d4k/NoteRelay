@@ -1,0 +1,11 @@
+[midi]
+channel = 16
+
+[midi.device]
+name = "IAC_Driver"
+# regex = "IAC.*Driver"
+
+[midi.port]
+name = "Bus1"
+# regex = "Bus\\s*1"
+

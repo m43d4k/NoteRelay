@@ -1,0 +1,32 @@
+# macOS
+.DS_Store
+
+# Virtual environment
+.venv/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Test, coverage, and type-checker caches
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environment variables
+.env
+.env.*
+
+# Runtime files
+*.sock
+*.log
+/noterelay.lock
