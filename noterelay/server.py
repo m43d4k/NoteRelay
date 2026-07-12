@@ -114,16 +114,18 @@ class RelayServer:
     def _receive_request(self, connection: socket.socket) -> str:
         connection.settimeout(1)
         data = bytearray()
-        while b"\n" not in data:
+        while True:
             chunk = connection.recv(MAX_REQUEST_BYTES + 1 - len(data))
             if not chunk:
-                raise ValueError("request ended before newline")
+                break
             data.extend(chunk)
             if len(data) > MAX_REQUEST_BYTES:
                 raise ValueError("request too large")
-        line, remainder = bytes(data).split(b"\n", 1)
-        if remainder or not line:
-            raise ValueError("request must contain exactly one line")
+        if not data or data.count(b"\n") != 1 or not data.endswith(b"\n"):
+            raise ValueError("request must contain exactly one newline-terminated line")
+        line = bytes(data[:-1])
+        if not line:
+            raise ValueError("note must not be empty")
         try:
             return line.decode("utf-8", "strict")
         except UnicodeDecodeError as exc:

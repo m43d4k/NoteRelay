@@ -35,6 +35,7 @@ def request(path: Path, payload: bytes) -> bytes:
         client.settimeout(1)
         client.connect(str(path))
         client.sendall(payload)
+        client.shutdown(socket.SHUT_WR)
         return client.recv(128)
 
 
@@ -91,6 +92,21 @@ def test_server_reports_midi_failure(running_server) -> None:
     midi.fail = True
     assert request(path, b"C3\n") == b"ERR midi_unavailable\n"
     assert errors == ["disconnected"]
+
+
+def test_server_rejects_extra_data_arriving_after_newline(running_server) -> None:
+    path = running_server[-1]
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+        client.settimeout(1)
+        client.connect(str(path))
+        client.sendall(b"C3\n")
+        client.sendall(b"extra")
+        client.shutdown(socket.SHUT_WR)
+        assert client.recv(128) == b"ERR invalid_request\n"
+
+
+def test_server_rejects_request_larger_than_64_bytes(running_server) -> None:
+    assert request(running_server[-1], b"C" * 64 + b"\n") == b"ERR invalid_request\n"
 
 
 def test_server_removes_socket_on_stop(running_server) -> None:

@@ -39,6 +39,7 @@ def main(argv: list[str] | None = None) -> int:
             client.settimeout(TIMEOUT_SECONDS)
             client.connect(str(SOCKET_PATH))
             client.sendall(f"{note}\n".encode("utf-8", "strict"))
+            client.shutdown(socket.SHUT_WR)
             response = bytearray()
             while b"\n" not in response:
                 chunk = client.recv(65 - len(response))
@@ -71,4 +72,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
