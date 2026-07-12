@@ -14,7 +14,7 @@ from .config import CONFIG_PATH, PROJECT_ROOT, ConfigError, load_config, select_
 
 SOCKET_PATH = PROJECT_ROOT / "midi_trigger.sock"
 LOCK_PATH = PROJECT_ROOT / "noterelay.lock"
-LOG_PATH = PROJECT_ROOT / "midisock.log"
+LOG_PATH = PROJECT_ROOT / "noterelay.log"
 
 
 def configure_logging() -> logging.Logger:
@@ -127,4 +127,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
