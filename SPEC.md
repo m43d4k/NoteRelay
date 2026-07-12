@@ -31,7 +31,7 @@ NoteRelayは、既存のMIDISockを作り直すmacOS専用ツールである。B
 
 ### 4.1 Python環境
 
-- 開発にはPython 3.12.xを使用する
+- Python 3.12以上を使用する
 - 開発および常駐サーバーの実行には、リポジトリ内の `.venv` を使用する
 - 依存関係の管理とインストールには `uv` を使用する
 - グローバルPython環境へ第三者パッケージをインストールしない
@@ -43,7 +43,7 @@ NoteRelayは、既存のMIDISockを作り直すmacOS専用ツールである。B
 - メニューバーUIには `rumps` を使用する
 - MIDI出力には `python-rtmidi` を使用する
 - `python-rtmidi` はmacOSのCoreMIDIバックエンドを使用する
-- 設定ファイルはPython 3.12標準の `tomllib` で読み込む
+- 設定ファイルはPython標準の `tomllib` で読み込む
 - YAMLおよびPyYAMLは使用しない
 
 ### 4.3 起動用シェルスクリプト
