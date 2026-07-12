@@ -51,19 +51,9 @@ class RelayServer:
 
     def stop(self) -> None:
         self._stop_event.set()
-        listener = self._listener
-        if listener is not None:
-            try:
-                listener.shutdown(socket.SHUT_RDWR)
-            except OSError:
-                pass
-            try:
-                listener.close()
-            except OSError:
-                pass
         thread = self._thread
         if thread is not None and thread is not threading.current_thread():
-            thread.join(timeout=2)
+            thread.join()
         self._thread = None
 
     def _prepare_socket_path(self) -> None:
@@ -169,13 +159,13 @@ class RelayServer:
         self._reply(connection, "OK")
 
     def _cleanup(self) -> None:
+        self._midi.close()
         listener, self._listener = self._listener, None
         if listener is not None:
             try:
                 listener.close()
             except OSError:
                 pass
-        self._midi.close()
         try:
             if self._socket_path.is_socket():
                 self._socket_path.unlink()

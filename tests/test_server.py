@@ -16,14 +16,18 @@ class FakeMidi:
         self.closed = False
         self.fail = False
         self.port_name = "IAC_Driver Bus1"
+        self.thread_ids: list[int] = []
 
     def open(self) -> str:
+        self.thread_ids.append(threading.get_ident())
         return self.port_name
 
     def close(self) -> None:
+        self.thread_ids.append(threading.get_ident())
         self.closed = True
 
     def send_note(self, note: str, _stop_event: threading.Event) -> bool:
+        self.thread_ids.append(threading.get_ident())
         if self.fail:
             raise MidiUnavailableError("disconnected")
         self.notes.append(note)
@@ -114,3 +118,14 @@ def test_server_removes_socket_on_stop(running_server) -> None:
     assert path.exists()
     server.stop()
     assert not path.exists()
+
+
+def test_all_midi_operations_run_on_worker_thread(running_server) -> None:
+    server, midi, _errors, _recoveries, path = running_server
+    main_thread_id = threading.get_ident()
+    assert request(path, b"C3\n") == b"OK\n"
+    server.stop()
+
+    assert midi.thread_ids
+    assert len(set(midi.thread_ids)) == 1
+    assert midi.thread_ids[0] != main_thread_id
